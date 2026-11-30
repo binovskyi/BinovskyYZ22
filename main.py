@@ -1,45 +1,29 @@
-"""Sila tiaže F = m * g pre 50 náhodných hmotností."""
-
 import math
 import random
 import tkinter as tk
 from tkinter import messagebox, ttk
-
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
-G = 9.81            # tiažové zrýchlenie [m/s^2]
-POCET = 50          # počet náhodných hodnôt
-M_MIN, M_MAX = 1, 100   # rozsah hmotnosti [kg]
-
-
-# ---------- práca s hodnotami a výpočet ----------
+G = 9.81
+POCET = 50
+M_MIN, M_MAX = 1, 100
 
 def generuj_hmotnosti():
-    """Vráti zoznam náhodných hmotností v kg."""
     return [round(random.uniform(M_MIN, M_MAX), 2) for _ in range(POCET)]
 
-
 def sila_tiaze(m):
-    """F = m * g, výsledok v newtonoch."""
     return m * G
 
-
 def statistika(hodnoty):
-    """Vráti minimum, maximum a priemer."""
     return min(hodnoty), max(hodnoty), sum(hodnoty) / len(hodnoty)
 
-
 def nacitaj_cislo(text):
-    """Prevedie text na nezáporné číslo (povolí aj desatinnú čiarku)."""
     cislo = float(text.strip().replace(",", "."))
     if not math.isfinite(cislo) or cislo < 0:
         raise ValueError("Hmotnosť musí byť nezáporné číslo.")
     return cislo
-
-
-# ---------- grafické rozhranie ----------
-
+    
 class Aplikacia:
     def __init__(self, okno):
         self.okno = okno
@@ -49,7 +33,6 @@ class Aplikacia:
 
         self.hmotnosti = []
 
-        # stĺpec 0 = graf (rozťahuje sa), stĺpec 1 = panel (pevný)
         okno.columnconfigure(0, weight=1)
         okno.rowconfigure(0, weight=1)
 
@@ -72,7 +55,6 @@ class Aplikacia:
         ttk.Button(panel, text="Zoradiť od najmenšej",
                    command=self.zorad).grid(row=1, column=0, sticky="ew", pady=5)
 
-        # Labely majú pevnú šírku (width), preto sa pri zmene čísel nehýbu.
         self.label_hmotnost = self.vytvor_ramcek(panel, 2, "Hmotnosť m")
         self.label_sila = self.vytvor_ramcek(panel, 3, "Sila tiaže F")
 
@@ -105,9 +87,7 @@ class Aplikacia:
         self.obnov()
 
     def obnov(self):
-        """Prepočíta sily, vypíše štatistiku a prekreslí graf."""
         sily = [sila_tiaze(m) for m in self.hmotnosti]
-
         m_min, m_max, m_avg = statistika(self.hmotnosti)
         f_min, f_max, f_avg = statistika(sily)
         self.label_hmotnost.config(
@@ -128,7 +108,7 @@ class Aplikacia:
         self.os.set_title("Pôvodné a vypočítané hodnoty")
         self.os.set_xlabel("Poradie hodnoty")
         self.os.set_ylabel("Hodnota (kg / N)")
-        self.os.set_ylim(0, M_MAX * G * 1.2)   # pevná mierka, miesto na legendu
+        self.os.set_ylim(0, M_MAX * G * 1.2)
         self.os.grid(True, alpha=0.3)
         self.os.legend(loc="upper left")
         self.platno.draw()
@@ -140,8 +120,6 @@ class Aplikacia:
             messagebox.showerror("Chyba", "Zadajte nezáporné číslo, napr. 12,5")
             return
         self.label_vysledok.config(text=f"F = {sila_tiaze(m):.6g} N")
-
-
 if __name__ == "__main__":
     okno = tk.Tk()
     Aplikacia(okno)
