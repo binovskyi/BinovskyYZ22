@@ -23,7 +23,6 @@ def nacitaj_cislo(text):
     if not math.isfinite(cislo) or cislo < 0:
         raise ValueError("Hmotnosť musí byť nezáporné číslo.")
     return cislo
-    
 class Aplikacia:
     def __init__(self, okno):
         self.okno = okno
@@ -32,7 +31,8 @@ class Aplikacia:
         okno.minsize(950, 550)
 
         self.hmotnosti = []
-
+        self.povodne = []
+        self.zoradene = False
         okno.columnconfigure(0, weight=1)
         okno.rowconfigure(0, weight=1)
 
@@ -52,9 +52,9 @@ class Aplikacia:
 
         ttk.Button(panel, text="Generovať nové hodnoty",
                    command=self.nove_hodnoty).grid(row=0, column=0, sticky="ew")
-        ttk.Button(panel, text="Zoradiť od najmenšej",
-                   command=self.zorad).grid(row=1, column=0, sticky="ew", pady=5)
-
+        self.tlacidlo_zorad = ttk.Button(panel, text="Zoradiť od najmenšej",
+                                         command=self.prepni_zoradenie)
+        self.tlacidlo_zorad.grid(row=1, column=0, sticky="ew", pady=5)
         self.label_hmotnost = self.vytvor_ramcek(panel, 2, "Hmotnosť m")
         self.label_sila = self.vytvor_ramcek(panel, 3, "Sila tiaže F")
 
@@ -79,11 +79,22 @@ class Aplikacia:
         return label
 
     def nove_hodnoty(self):
-        self.hmotnosti = generuj_hmotnosti()
+        self.povodne = generuj_hmotnosti()
+        self.hmotnosti = self.povodne
+        self.zoradene = False
+        self.tlacidlo_zorad.config(text="Zoradiť od najmenšej")
         self.obnov()
 
-    def zorad(self):
-        self.hmotnosti = sorted(self.hmotnosti)
+    def prepni_zoradenie(self):
+        """Prepína medzi zoradeným a pôvodným poradím."""
+        self.zoradene = not self.zoradene
+        if self.zoradene:
+            self.hmotnosti = sorted(self.povodne)
+            text = "Vrátiť pôvodné poradie"
+        else:
+            self.hmotnosti = self.povodne
+            text = "Zoradiť od najmenšej"
+        self.tlacidlo_zorad.config(text=text)
         self.obnov()
 
     def obnov(self):
@@ -120,6 +131,7 @@ class Aplikacia:
             messagebox.showerror("Chyba", "Zadajte nezáporné číslo, napr. 12,5")
             return
         self.label_vysledok.config(text=f"F = {sila_tiaze(m):.6g} N")
+
 if __name__ == "__main__":
     okno = tk.Tk()
     Aplikacia(okno)
